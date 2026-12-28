@@ -90,6 +90,10 @@ Em **Authentication → URL Configuration**:
   `http://localhost:3000/auth/callback`. Esses endereços são usados quando a pessoa clica no
   link do e-mail em vez de digitar o código.
 
+> **Site só para você?** O cadastro é aberto: qualquer pessoa com um e-mail pode criar uma conta
+> (sem ver os seus dados). Depois do seu primeiro login no site publicado, desative
+> **Authentication → Sign In / Providers → Allow new users to sign up**.
+
 > **Limite de e-mails:** o serviço de e-mail embutido do Supabase envia **2 e-mails por hora**
 > por projeto (em todos os planos). Para testar com calma ou para uso real, configure um **SMTP
 > próprio** em **Authentication → SMTP Settings** (Resend, SendGrid, Amazon SES, Gmail etc.).

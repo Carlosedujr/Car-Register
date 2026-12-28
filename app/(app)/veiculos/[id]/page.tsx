@@ -154,8 +154,8 @@ export default async function VehiclePage({ params, searchParams }: PageProps<"/
 function HistoryRow({ record, base, currentKm, today }: { record: Maintenance; base: string; currentKm: number | null; today: string }) {
   const due = computeDue(record, today, currentKm);
   return (
-    <li className="flex flex-col gap-3 border-b border-zinc-100 p-4 last:border-b-0 sm:flex-row sm:items-start sm:justify-between sm:p-5">
-      <div className="min-w-0 flex-1">
+    <li className="flex flex-col gap-3 border-b border-zinc-100 p-4 last:border-b-0 sm:p-5">
+      <div className="min-w-0">
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <span className="font-semibold text-zinc-900">{record.service}</span>
           <span className="text-sm tabular-nums text-zinc-500">{formatDatePT(record.performed_on)}</span>
@@ -168,7 +168,7 @@ function HistoryRow({ record, base, currentKm, today }: { record: Maintenance; b
           <DueFacts due={due} mode="static" />
         </div>
       </div>
-      <div className="flex flex-wrap gap-1 sm:shrink-0 sm:flex-col sm:items-end">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
         <Link href={`${base}/manutencao/${record.id}`} className={cn("text-sm font-medium text-blue-600 hover:underline")}>
           Ver detalhes
         </Link>

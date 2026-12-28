@@ -155,3 +155,13 @@ export function describeKm(kmLeft: number): string {
   if (kmLeft === 0) return "quilometragem prevista atingida";
   return `faltam ${plural(kmLeft, "1 km", `${formatKm(kmLeft)} km`)}`;
 }
+
+/** Resumo do veículo: só atrasadas e próximas contam como pendentes. */
+export function describePending(items: Pick<Due, "status">[]): string {
+  if (items.length === 0) return "Nenhum prazo definido";
+  const late = items.filter((item) => item.status === "late").length;
+  const pending = late + items.filter((item) => item.status === "upcoming").length;
+  if (pending === 0) return "Tudo em dia";
+  const total = `${pending} ${plural(pending, "manutenção pendente", "manutenções pendentes")}`;
+  return late > 0 ? `${total} (${late} ${plural(late, "atrasada", "atrasadas")})` : total;
+}

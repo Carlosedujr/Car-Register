@@ -9,7 +9,7 @@ import { PageHeader, SectionTitle } from "@/components/PageHeader";
 import { RegisterMaintenanceLink } from "@/components/RegisterMaintenanceLink";
 import { StatusBadge } from "@/components/StatusBadge";
 import { listMaintenances, listVehicles } from "@/lib/data";
-import { computeUpcoming, sortByUrgency, type Status } from "@/lib/dues";
+import { computeUpcoming, describePending, sortByUrgency, type Status } from "@/lib/dues";
 import { noticeFrom } from "@/lib/flash";
 import { describeVehicle, formatKm, plural } from "@/lib/format";
 import { getToday, requireUser } from "@/lib/session";
@@ -161,9 +161,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/">) {
                       </div>
                       <div className="flex items-center gap-3 text-sm">
                         <span className={cn(late > 0 ? "font-medium text-red-600" : "text-zinc-600")}>
-                          {upcoming.length === 0
-                            ? "Nenhuma manutenção pendente"
-                            : `${upcoming.length} ${plural(upcoming.length, "manutenção pendente", "manutenções pendentes")}${late > 0 ? ` (${late} ${plural(late, "atrasada", "atrasadas")})` : ""}`}
+                          {describePending(upcoming)}
                         </span>
                         <Icon name="chevronRight" className="h-4 w-4 text-zinc-400" />
                       </div>

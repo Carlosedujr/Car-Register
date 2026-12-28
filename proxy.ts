@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-import { getServerSupabaseEnv } from "@/lib/supabase/env";
+import { getServerSupabaseEnv, SESSION_COOKIE_OPTIONS } from "@/lib/supabase/env";
 
 const PUBLIC_PATHS = ["/login", "/auth/"];
 
@@ -18,6 +18,7 @@ export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(env.url, env.anonKey, {
+    cookieOptions: SESSION_COOKIE_OPTIONS,
     cookies: {
       getAll() {
         return request.cookies.getAll();

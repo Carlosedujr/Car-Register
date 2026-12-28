@@ -9,6 +9,7 @@ import {
   normalizeService,
   sortHistory,
   sortByUrgency,
+  describePending,
 } from "./dues";
 import type { Maintenance } from "./types";
 
@@ -220,5 +221,15 @@ describe("describeDays / describeKm", () => {
     expect(describeKm(1)).toBe("faltam 1 km");
     expect(describeKm(0)).toBe("quilometragem prevista atingida");
     expect(describeKm(-300)).toBe("ultrapassou 300 km");
+  });
+});
+
+describe("describePending", () => {
+  it("não conta serviços em dia como pendentes", () => {
+    expect(describePending([{ status: "late" }, { status: "upcoming" }, { status: "ok" }])).toBe(
+      "2 manutenções pendentes (1 atrasada)",
+    );
+    expect(describePending([{ status: "ok" }])).toBe("Tudo em dia");
+    expect(describePending([])).toBe("Nenhum prazo definido");
   });
 });

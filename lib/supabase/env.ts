@@ -1,5 +1,11 @@
 /** Variáveis de ambiente do Supabase (definidas no Vercel ou em .env.local). */
 
+/**
+ * Nome fixo do cookie de sessão. Sem ele, o nome é derivado do host do Supabase e
+ * pode diferir entre navegador e servidor no modo proxy (localhost × 127.0.0.1).
+ */
+export const SESSION_COOKIE_OPTIONS = { name: "sb-car-register-auth-token" };
+
 export interface SupabaseEnv {
   url: string;
   anonKey: string;

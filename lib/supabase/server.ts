@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
-import { getServerSupabaseEnv } from "./env";
+import { getServerSupabaseEnv, SESSION_COOKIE_OPTIONS } from "./env";
 
 /** Cliente Supabase para uso no servidor (Componentes de Servidor, Server Actions e Route Handlers). */
 export async function createClient() {
@@ -16,6 +16,7 @@ export async function createClient() {
   }
 
   return createServerClient(env.url, env.anonKey, {
+    cookieOptions: SESSION_COOKIE_OPTIONS,
     cookies: {
       getAll() {
         return cookieStore.getAll();

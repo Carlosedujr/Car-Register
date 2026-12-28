@@ -6,7 +6,7 @@ import { EmptyState } from "@/components/EmptyState";
 import { Notice } from "@/components/Notice";
 import { PageHeader } from "@/components/PageHeader";
 import { listMaintenances, listVehicles } from "@/lib/data";
-import { computeUpcoming } from "@/lib/dues";
+import { computeUpcoming, describePending } from "@/lib/dues";
 import { noticeFrom } from "@/lib/flash";
 import { describeVehicle, formatKm, plural } from "@/lib/format";
 import { getToday, requireUser } from "@/lib/session";
@@ -69,9 +69,7 @@ export default async function VehiclesPage({ searchParams }: PageProps<"/veiculo
                   </Link>
                   <div className="flex items-center gap-4 sm:shrink-0">
                     <span className={cn("text-sm", late > 0 ? "font-medium text-red-600" : "text-zinc-600")}>
-                      {upcoming.length === 0
-                        ? "Nenhum prazo definido"
-                        : `${upcoming.length} ${plural(upcoming.length, "manutenção pendente", "manutenções pendentes")}`}
+                      {describePending(upcoming)}
                     </span>
                     <Link
                       href={`/veiculos/${vehicle.id}`}
