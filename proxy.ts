@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { getServerSupabaseEnv, SESSION_COOKIE_OPTIONS } from "@/lib/supabase/env";
 
-const PUBLIC_PATHS = ["/login", "/auth/"];
+const PUBLIC_PATHS = ["/login"];
 
 /**
  * Proteção de rotas + renovação da sessão Supabase.

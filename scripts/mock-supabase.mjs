@@ -3,21 +3,20 @@
  *
  * NÃO é o banco real: os dados ficam em memória e são perdidos ao reiniciar.
  * Implementa apenas o que o Car Register usa:
- *   - Auth: POST /otp, POST /verify, GET /user, POST /logout, POST /token (refresh)
+ *   - Auth: GET/PUT /user, admin/users, POST /logout, POST /token (refresh)
  *   - REST: GET/POST/PATCH/DELETE /rest/v1/vehicles e /rest/v1/maintenances
  *     com filtros eq/in, order, return=representation e leitura de objeto único.
  *   - Regras equivalentes ao RLS (cada usuário só vê os próprios dados) e às
  *     constraints/trigger do script SQL.
  *
  * Uso: node scripts/mock-supabase.mjs   (porta 54321, ou MOCK_PORT)
- * Código de acesso: sempre 123456.
+ * Acesso inicial: demo@exemplo.com / demo12345.
  */
 import { createServer } from "node:http";
 import { randomUUID } from "node:crypto";
 
 const PORT = Number(process.env.MOCK_PORT ?? 54321);
 const HOST = process.env.MOCK_HOST ?? "127.0.0.1";
-const OTP_CODE = "123456";
 const SESSION_SECONDS = 3600;
 
 /** @type {Map<string, {id: string, email: string}>} usuários por e-mail */
@@ -33,6 +32,14 @@ const maintenances = new Map();
 
 const b64 = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
 
+function addUser(email, password) {
+  const user = { id: randomUUID(), email, password };
+  users.set(email, user);
+  usersById.set(user.id, user);
+  return user;
+}
+addUser("demo@exemplo.com", "demo12345");
+
 function signToken(sub) {
   const now = Math.floor(Date.now() / 1000);
   return `${b64({ alg: "HS256", typ: "JWT" })}.${b64({ sub, role: "authenticated", aud: "authenticated", iat: now, exp: now + SESSION_SECONDS })}.mock`;
@@ -45,6 +52,7 @@ function userJson(user) {
     aud: "authenticated",
     role: "authenticated",
     email: user.email,
+    banned_until: user.banned_until ?? undefined,
     email_confirmed_at: now,
     phone: "",
     confirmed_at: now,
@@ -275,30 +283,29 @@ const server = createServer(async (req, res) => {
   console.log(`${req.method} ${path}${url.search}`);
 
   try {
-    if (path === "/auth/v1/otp" && req.method === "POST") {
+    if (path.startsWith("/auth/v1/admin/users")) {
+      if (req.headers.authorization !== "Bearer local-service") return json(res, 403, { msg: "not admin" });
+      const id = path.split("/")[5];
+      if (req.method === "GET") return json(res, 200, { users: [...users.values()].map(userJson) });
       const body = await readBody(req);
-      const email = String(body.email ?? "").toLowerCase();
-      if (!email.includes("@")) return json(res, 400, { code: 400, error_code: "validation_failed", msg: "Unable to validate email address" });
-      if (!users.has(email)) {
-        const user = { id: randomUUID(), email };
-        users.set(email, user);
-        usersById.set(user.id, user);
+      if (req.method === "POST") {
+        if (users.has(body.email)) return json(res, 422, { error_code: "email_exists", msg: "exists" });
+        return json(res, 200, userJson(addUser(body.email, body.password)));
       }
-      console.log(`  → Código de acesso para ${email}: ${OTP_CODE}`);
-      return json(res, 200, {});
-    }
-
-    if (path === "/auth/v1/verify" && req.method === "POST") {
-      const body = await readBody(req);
-      const email = String(body.email ?? "").toLowerCase();
-      const user = users.get(email);
-      if (!user || String(body.token ?? "") !== OTP_CODE) {
-        return json(res, 403, { error_code: "otp_expired", error_description: "Invalid Token", msg: "Invalid Token" });
-      }
-      return json(res, 200, sessionJson(user));
+      const user = usersById.get(id);
+      if (!user) return json(res, 404, { msg: "not found" });
+      if (body.password) user.password = body.password;
+      if (body.ban_duration) user.banned_until = body.ban_duration === "none" ? null : "2126-01-01T00:00:00Z";
+      return json(res, 200, userJson(user));
     }
 
     const auth = readToken(req);
+    if (path === "/auth/v1/user" && req.method === "PUT") {
+      if (!auth) return json(res, 401, { msg: "no session" });
+      const user = usersById.get(auth.sub);
+      user.password = (await readBody(req)).password;
+      return json(res, 200, userJson(user));
+    }
     if (path === "/auth/v1/user" && req.method === "GET") {
       if (!auth) return json(res, 401, { message: "invalid claim: missing sub claim", error_code: "bad_jwt" });
       return json(res, 200, userJson(usersById.get(auth.sub)));
@@ -313,8 +320,14 @@ const server = createServer(async (req, res) => {
 
     if (path === "/auth/v1/token" && req.method === "POST") {
       const body = await readBody(req);
+      if (url.searchParams.get("grant_type") === "password") {
+        const user = users.get(String(body.email ?? "").toLowerCase());
+        if (!user || user.password !== body.password) return json(res, 400, { error_code: "invalid_credentials", msg: "Invalid login credentials" });
+        if (user.banned_until) return json(res, 400, { error_code: "user_banned", msg: "User is banned" });
+        return json(res, 200, sessionJson(user));
+      }
       const existing = [...sessions.values()].find((session) => session.refreshToken === body.refresh_token);
-      if (!existing) return json(res, 400, { error_code: "refresh_token_not_found", error_description: "Invalid Refresh Token: Already Used", msg: "Invalid Refresh Token: Already Used" });
+      if (!existing || usersById.get(existing.sub).banned_until) return json(res, 400, { error_code: "refresh_token_not_found", msg: "Invalid Refresh Token" });
       return json(res, 200, sessionJson(usersById.get(existing.sub)));
     }
 
@@ -335,5 +348,5 @@ const server = createServer(async (req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
-  console.log(`Simulador Supabase em http://${HOST}:${PORT} · código de acesso: ${OTP_CODE}`);
+  console.log(`Simulador Supabase em http://${HOST}:${PORT} · demo@exemplo.com / demo12345`);
 });

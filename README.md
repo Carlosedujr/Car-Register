@@ -4,7 +4,7 @@ Registre as manutenções do seu carro e saiba quando é a próxima. Cada servi�
 próximo prazo calculado por **tempo** (meses) e/ou por **quilometragem** (km), com status
 **Em dia**, **Próxima** ou **Atrasada** — no Painel, no detalhe do veículo e no histórico.
 
-- Acesso pessoal por **e-mail + código de verificação** (sem senha).
+- Acesso pessoal por **e-mail e senha**; o administrador libera o acesso de outras pessoas.
 - Cada usuário vê apenas os próprios veículos e manutenções (Row Level Security).
 - Dados persistidos no **Supabase** (Postgres) e disponíveis em qualquer dispositivo.
 - Publicado na **Vercel** (Next.js 16, TypeScript, Tailwind CSS 4).
@@ -38,8 +38,7 @@ Para cada serviço de um veículo vale o **registro mais recente** desse serviç
 app/
   (app)/                 páginas autenticadas (Painel, Veículos, detalhe, formulários)
   actions/               Server Actions (salvar/excluir veículos e manutenções, sair)
-  auth/callback/route.ts destino do link de acesso enviado por e-mail
-  login/page.tsx         entrada por e-mail + código
+  login/page.tsx         entrada por e-mail e senha
 components/              componentes de interface
 lib/
   dues.ts                regra de cálculo de prazos e status  (+ testes)
@@ -73,38 +72,21 @@ políticas de segurança que isolam os dados de cada usuário. Ele pode ser exec
 
 > Quem usa o Supabase CLI também pode aplicar com `supabase db push`.
 
-### 3.3 Configurar o login por código
+### 3.3 Criar o seu acesso
 
-Em **Authentication → Sign In / Providers → Email**:
+1. Em **Authentication → Sign In / Providers**, desative **Allow new users to sign up** e
+   mantenha o provedor **Email** ativado.
+2. Em **Authentication → Users → Add user → Create new user**, informe seu e-mail e uma senha
+   (8 caracteres ou mais) e marque **Auto Confirm User**.
 
-- **Desative "Confirm email".** Com isso, todo login usa o modelo de e-mail *Magic link or OTP*,
-  que já traz o **código de 6 dígitos** (`{{ .Token }}`) — sem precisar editar modelos de e-mail.
-  É seguro: quem digita o código provou que tem acesso ao e-mail.
-- Em **Email OTP expiry**, o padrão é de 1 hora (é o que o site informa ao usuário).
+Depois, para dar acesso a outra pessoa, entre no site e use o menu **Usuários**.
 
-Em **Authentication → URL Configuration**:
+Se **você** esquecer a senha, rode no SQL Editor:
 
-- **Site URL**: `https://SEU-APP.vercel.app` (o endereço que a Vercel gerar) e, para testar
-  localmente, `http://localhost:3000`.
-- **Redirect URLs**: adicione `https://SEU-APP.vercel.app/auth/callback` e
-  `http://localhost:3000/auth/callback`. Esses endereços são usados quando a pessoa clica no
-  link do e-mail em vez de digitar o código.
-
-> **Site só para você?** O cadastro é aberto: qualquer pessoa com um e-mail pode criar uma conta
-> (sem ver os seus dados). Depois do seu primeiro login no site publicado, desative
-> **Authentication → Sign In / Providers → Allow new users to sign up**.
-
-> **Limite de e-mails:** o serviço de e-mail embutido do Supabase envia **2 e-mails por hora**
-> por projeto (em todos os planos). Para testar com calma ou para uso real, configure um **SMTP
-> próprio** em **Authentication → SMTP Settings** (Resend, SendGrid, Amazon SES, Gmail etc.).
-> Com SMTP próprio também é possível aumentar o limite em **Authentication → Rate Limits** e
-> personalizar o modelo do e-mail em português:
-
-```html
-<h2>Seu código de acesso — Car Register</h2>
-<p>Use o código abaixo para entrar:</p>
-<p style="font-size:28px;font-weight:bold;letter-spacing:4px">{{ .Token }}</p>
-<p>O código expira em 1 hora. Se você não pediu este código, ignore este e-mail.</p>
+```sql
+update auth.users
+set encrypted_password = extensions.crypt('NOVA-SENHA', extensions.gen_salt('bf'))
+where email = 'voce@exemplo.com';
 ```
 
 ### 3.4 Publicar na Vercel
@@ -118,6 +100,8 @@ Em **Authentication → URL Configuration**:
    | --- | --- |
    | `NEXT_PUBLIC_SUPABASE_URL` | Project URL do Supabase |
    | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | chave *anon public* |
+   | `SUPABASE_SERVICE_ROLE_KEY` | chave *service_role* (secreta) |
+   | `ADMIN_EMAIL` | o e-mail da sua conta |
 
 4. Clique em **Deploy**. Pronto: o site está no ar e os dados são salvos no Supabase.
 
@@ -146,14 +130,14 @@ npm run dev                    # http://localhost:3000
 ```
 
 Para testar **sem** criar um projeto no Supabase, use o simulador local (dados em memória,
-código de acesso sempre **123456**):
+entre com `demo@exemplo.com` / `demo12345`):
 
 ```bash
 # terminal 1 — simulador do Supabase (porta 54321)
 npm run mock
 
 # terminal 2 — aplicação apontando para o simulador
-NEXT_PUBLIC_SUPABASE_URL=/supabase NEXT_PUBLIC_SUPABASE_ANON_KEY=local SUPABASE_PROXY_TARGET=http://127.0.0.1:54321 npm run dev
+NEXT_PUBLIC_SUPABASE_URL=/supabase NEXT_PUBLIC_SUPABASE_ANON_KEY=local SUPABASE_PROXY_TARGET=http://127.0.0.1:54321 SUPABASE_SERVICE_ROLE_KEY=local-service ADMIN_EMAIL=demo@exemplo.com npm run dev
 ```
 
 O simulador é apenas para desenvolvimento: os dados somem quando ele é reiniciado.
