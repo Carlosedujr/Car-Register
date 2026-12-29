@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   title: "Entrar",
 };
 
-/** Entrada por e-mail + código de verificação. Usuário já autenticado vai direto ao Painel. */
+/** Entrada por e-mail e senha. Usuário já autenticado vai direto ao Painel. */
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   if (!isSupabaseConfigured()) {
     return (
@@ -44,7 +44,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           <h1 className="mt-6 text-2xl font-bold tracking-tight text-zinc-900">
             Registre as manutenções do seu carro e saiba quando é a próxima
           </h1>
-          <p className="mt-2 text-zinc-500">Entre com seu e-mail para acompanhar prazos por tempo e por quilometragem.</p>
+          <p className="mt-2 text-zinc-500">Entre com seu e-mail e senha para acompanhar prazos por tempo e por quilometragem.</p>
         </div>
         <Notice notice={notice} />
         <LoginForm />

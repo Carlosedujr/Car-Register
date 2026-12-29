@@ -1,6 +1,7 @@
 import { Header } from "@/components/Header";
 import { Container } from "@/components/Button";
 import { SetupNotice } from "@/components/SetupNotice";
+import { isAdmin } from "@/lib/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { requireUser } from "@/lib/session";
 
@@ -22,7 +23,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
 
   return (
     <>
-      <Header email={user.email ?? ""} />
+      <Header email={user.email ?? ""} admin={isAdmin(user.email)} />
       <main className="flex-1">
         <Container className="py-6 sm:py-8">{children}</Container>
       </main>
