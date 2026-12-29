@@ -7,11 +7,9 @@ interface AuthErrorLike {
 
 export function authErrorMessage(error: AuthErrorLike): string {
   switch (error.code) {
-    case "otp_expired":
-    case "invalid_otp":
-      return "Código inválido ou expirado. Confira os dígitos ou peça um novo código.";
+    case "invalid_credentials":
+      return "E-mail ou senha incorretos.";
     case "over_request_rate_limit":
-    case "over_email_send_rate_limit":
       return "Muitas tentativas em pouco tempo. Aguarde alguns minutos e tente de novo.";
     case "email_address_invalid":
     case "email_address_not_authorized":

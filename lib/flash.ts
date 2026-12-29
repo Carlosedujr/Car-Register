@@ -10,7 +10,6 @@ const OK_MESSAGES: Record<string, string> = {
 };
 
 const ERROR_MESSAGES: Record<string, string> = {
-  "codigo-invalido": "O link ou código de acesso é inválido ou expirou. Peça um novo código.",
 };
 
 export interface Notice {
