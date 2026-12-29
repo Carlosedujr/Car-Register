@@ -26,7 +26,7 @@ export function SetupNotice({ standalone = false }: { standalone?: boolean }) {
                 arquivo <code className="rounded bg-zinc-100 px-1 py-0.5 text-xs">.env.local</code> ou nas variáveis de
                 ambiente do Vercel).
               </li>
-              <li>Desative &ldquo;Confirm email&rdquo; em Authentication → Providers → Email, para que o código de acesso chegue sempre.</li>
+              <li>Crie o seu usuário em Authentication → Users e desative novos cadastros.</li>
             </ol>
             <p className="mt-4 text-sm text-zinc-500">O passo a passo completo está no arquivo README.md do projeto.</p>
           </div>

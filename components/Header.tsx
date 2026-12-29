@@ -6,7 +6,7 @@ import { Logo } from "@/components/Logo";
 import { NavLinks } from "@/components/NavLinks";
 
 /** Cabeçalho global do site autenticado. */
-export function Header({ email }: { email: string }) {
+export function Header({ email, admin }: { email: string; admin: boolean }) {
   return (
     <header className="border-b border-zinc-200 bg-white">
       <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3 sm:px-6">
@@ -15,7 +15,7 @@ export function Header({ email }: { email: string }) {
           Car Register
         </Link>
 
-        <NavLinks />
+        <NavLinks admin={admin} />
 
         <div className="flex items-center gap-2 sm:gap-3">
           <span className="hidden max-w-[220px] truncate text-sm text-zinc-500 md:block" title={email}>
